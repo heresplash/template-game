@@ -11,8 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:f
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { _electron as electron } from "playwright-core";
-import { fakeGitHubRoutes } from "../../../demos/_tools/templates.mjs";
+import { electron, fakeGitHubRoutes } from "../../../demos/_tools/templates.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const EAPP = process.env.EAPP;
