@@ -91,18 +91,21 @@ try {
 		const addresses = await page.evaluate(() => window.gameHost.serve());
 		expect(addresses[0] === "ws://localhost:7400", `online: hosting at ${addresses.join(", ")}`);
 		const focus = () => page.evaluate(() => window.clip.ui.root.focus?.name ?? null);
+		// the game reads the keys once a frame: a key is held over a few frames
+		const key = async (k) => {
+			await page.keyboard.down(k);
+			await page.waitForTimeout(100);
+			await page.keyboard.up(k);
+			await page.waitForTimeout(150);
+		};
 		const goTo = async (name) => {
-			for (let i = 0; i < 10 && (await focus()) !== name; i++) {
-				await page.keyboard.press("ArrowDown");
-				await page.waitForTimeout(150);
-			}
+			for (let i = 0; i < 10 && (await focus()) !== name; i++) await key("ArrowDown");
 			return (await focus()) === name;
 		};
 		expect(await goTo("online"), "online: Online button");
-		await page.keyboard.press("Enter");
-		await page.waitForTimeout(300);
+		await key("Enter");
 		expect(await goTo("host"), "online: Host a match (desktop)");
-		await page.keyboard.press("Enter");
+		await key("Enter");
 		await page.waitForTimeout(800);
 		const guest = new WebSocket("ws://localhost:7400");
 		const got = [];
