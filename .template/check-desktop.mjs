@@ -30,6 +30,8 @@ const npm = (dir, ...args) => execFileSync("npm", args, { cwd: dir, env, encodin
 const work = mkdtempSync(join(tmpdir(), "game-desktop-"));
 /** no window on the screen: Chromium's headless platform (with a screen size, or every window is 1 × 1) */
 const HEADLESS = ["--ozone-platform=headless", "--ozone-override-screen-size=1920,1080"];
+/** no GPU here: WebGL through SwiftShader, as on a real machine (pixi's Canvas2D fallback draws no filters) */
+const WEBGL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 const app = await electron.launch({ executablePath: ELECTRON, args: [...HEADLESS, EAPP, `--user-data-dir=${join(work, "user")}`], env, timeout: 120_000 });
 try {
 	const win = await app.firstWindow();
@@ -70,7 +72,7 @@ try {
 	// the game in its own Electron app
 	// Electron downloads its binary the first time it is asked for (npm start does the same)
 	const binary = execFileSync(process.execPath, ["-e", "process.stdout.write(require('electron'))"], { cwd: dir, env, encoding: "utf8", timeout: 600_000 }).trim().split("\n").pop();
-	const game = await electron.launch({ executablePath: binary, args: [...HEADLESS, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
+	const game = await electron.launch({ executablePath: binary, args: [...HEADLESS, ...WEBGL, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
 	try {
 		const page = await game.firstWindow();
 		const logs = [];
@@ -78,6 +80,9 @@ try {
 		page.on("console", (m) => m.type() === "error" && logs.push(m.text()));
 		await page.waitForFunction(() => window.clip?.ui, null, { timeout: 60_000 });
 		expect(page.url().startsWith("app://game/"), `game: served as ${page.url()}`);
+		// the canvas answers the context it already has (a Canvas2D one answers null)
+		const webgl = await page.evaluate(() => !!document.querySelector("canvas")?.getContext("webgl2"));
+		expect(webgl, "game: drawn with WebGL");
 		expect(await page.evaluate(() => window.gameHost?.platform === "electron"), "game: window.gameHost");
 		const names = await page.evaluate(() => window.clip.find("title").children.map((c) => c.name).filter(Boolean));
 		expect(names.includes("quit") && names.includes("online"), `game: Title has Online and Quit (${names.join(", ")})`);
@@ -141,7 +146,7 @@ try {
 } finally {
 	await app.close();
 }
-if (!fail.length) rmSync(work, { recursive: true, force: true });
+if (!fail.length && !process.env.KEEP) rmSync(work, { recursive: true, force: true });
 console.log(fail.length ? `${fail.length} failed (kept ${work})` : "all passed");
 process.exit(fail.length ? 1 : 0);
 
