@@ -28,9 +28,9 @@ delete env.ELECTRON_RUN_AS_NODE;
 const npm = (dir, ...args) => execFileSync("npm", args, { cwd: dir, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 600_000 });
 
 const work = mkdtempSync(join(tmpdir(), "game-desktop-"));
-/** no window on the screen: Chromium's headless platform */
-const HEADLESS = "--ozone-platform=headless";
-const app = await electron.launch({ executablePath: ELECTRON, args: [HEADLESS, EAPP, `--user-data-dir=${join(work, "user")}`], env, timeout: 120_000 });
+/** no window on the screen: Chromium's headless platform (with a screen size, or every window is 1 × 1) */
+const HEADLESS = ["--ozone-platform=headless", "--ozone-override-screen-size=1920,1080"];
+const app = await electron.launch({ executablePath: ELECTRON, args: [...HEADLESS, EAPP, `--user-data-dir=${join(work, "user")}`], env, timeout: 120_000 });
 try {
 	const win = await app.firstWindow();
 	await win.waitForFunction(() => window.hm05?.getState().fileId, null, { timeout: 120_000 });
@@ -70,7 +70,7 @@ try {
 	// the game in its own Electron app
 	// Electron downloads its binary the first time it is asked for (npm start does the same)
 	const binary = execFileSync(process.execPath, ["-e", "process.stdout.write(require('electron'))"], { cwd: dir, env, encoding: "utf8", timeout: 600_000 }).trim().split("\n").pop();
-	const game = await electron.launch({ executablePath: binary, args: [HEADLESS, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
+	const game = await electron.launch({ executablePath: binary, args: [...HEADLESS, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
 	try {
 		const page = await game.firstWindow();
 		const logs = [];
