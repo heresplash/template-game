@@ -252,7 +252,11 @@ export default class Game extends Behaviour {
 
 	private start(role: "local" | "host" | "guest") {
 		this.role = role;
-		for (const panel of ["title", "online", "pause"]) this.clip.find(panel)!.visible = false;
+		// a panel the project does not use was taken out when it was made
+		for (const panel of ["title", "online", "pause"]) {
+			const p = this.clip.find(panel);
+			if (p) p.visible = false;
+		}
 		this.score = [0, 0];
 		this.show();
 		this.serve(1);
