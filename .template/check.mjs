@@ -43,13 +43,11 @@ async function preview(ed) {
 				}),
 			n
 		);
-	const key = async (k, hold = 0) => {
-		if (!hold) await pv.keyboard.press(k);
-		else {
-			await pv.keyboard.down(k);
-			await frames(hold);
-			await pv.keyboard.up(k);
-		}
+	// the game reads the keys once a frame: a key is held over a few frames
+	const key = async (k, hold = 3) => {
+		await pv.keyboard.down(k);
+		await frames(hold);
+		await pv.keyboard.up(k);
 		await frames(4);
 	};
 	const read = () =>
@@ -80,8 +78,6 @@ const symbolLayers = (doc, name) => Object.values(doc.library).find((s) => s.nam
 
 const ed = await openEditor({ width: 1400, height: 900 });
 try {
-	ed.page.on("crash", () => console.log("EDITOR PAGE CRASHED"));
-	ed.page.on("close", () => console.log("EDITOR PAGE CLOSED"));
 	await fakeGitHub(ed.page, { "heresplash/template-game": REPO });
 
 	// ---------------------------------------------------------------- the desktop choices are greyed on the web
