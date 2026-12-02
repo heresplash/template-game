@@ -80,6 +80,8 @@ const symbolLayers = (doc, name) => Object.values(doc.library).find((s) => s.nam
 
 const ed = await openEditor({ width: 1400, height: 900 });
 try {
+	ed.page.on("crash", () => console.log("EDITOR PAGE CRASHED"));
+	ed.page.on("close", () => console.log("EDITOR PAGE CLOSED"));
 	await fakeGitHub(ed.page, { "heresplash/template-game": REPO });
 
 	// ---------------------------------------------------------------- the desktop choices are greyed on the web

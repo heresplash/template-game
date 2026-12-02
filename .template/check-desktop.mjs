@@ -28,7 +28,9 @@ delete env.ELECTRON_RUN_AS_NODE;
 const npm = (dir, ...args) => execFileSync("npm", args, { cwd: dir, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 600_000 });
 
 const work = mkdtempSync(join(tmpdir(), "game-desktop-"));
-const app = await electron.launch({ executablePath: ELECTRON, args: [EAPP, `--user-data-dir=${join(work, "user")}`], env, timeout: 120_000 });
+/** no window on the screen: Chromium's headless platform */
+const HEADLESS = "--ozone-platform=headless";
+const app = await electron.launch({ executablePath: ELECTRON, args: [HEADLESS, EAPP, `--user-data-dir=${join(work, "user")}`], env, timeout: 120_000 });
 try {
 	const win = await app.firstWindow();
 	await win.waitForFunction(() => window.hm05?.getState().fileId, null, { timeout: 120_000 });
@@ -66,7 +68,7 @@ try {
 	expect(readdir(join(dir, "output")).includes("assets"), "electron: output/assets beside index.html");
 
 	// the game in its own Electron app
-	const game = await electron.launch({ executablePath: join(dir, "node_modules/electron/dist/electron"), args: [join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
+	const game = await electron.launch({ executablePath: join(dir, "node_modules/electron/dist/electron"), args: [HEADLESS, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
 	try {
 		const page = await game.firstWindow();
 		const logs = [];
