@@ -65,9 +65,9 @@ async function preview(ed) {
 			};
 		});
 	const controls = (scope) => pv.evaluate((s) => window.clip.find(s).children.flatMap((ch) => (ch.name ? [ch.name] : [])), scope);
-	/** walk the cursor down until it is on `name` */
+	/** walk the cursor down, then up, until it is on `name` */
 	const goTo = async (name) => {
-		for (let i = 0; i < 10 && (await read()).focus !== name; i++) await key("ArrowDown");
+		for (const dir of ["ArrowDown", "ArrowUp"]) for (let i = 0; i < 8 && (await read()).focus !== name; i++) await key(dir);
 		return (await read()).focus === name;
 	};
 	await frames(6);
