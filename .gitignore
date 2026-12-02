@@ -1,0 +1,8 @@
+output/
+release/
+node_modules/
+electron/dist/
+.hm05/
+.hm05-cache/
+.DS_Store
+Thumbs.db

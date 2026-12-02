@@ -1,0 +1,12 @@
+{
+	"name": "{{slug}}",
+	"version": "0.1.0",
+	"private": true,
+	"description": "{{name}}: a HereSplash game in Electron",
+	"scripts": {
+		"build": "tsc -p electron",
+		"lint": "eslint electron",
+		"start": "npm run build && electron electron",
+		"dist": "npm run build && electron-builder --config electron-builder.json"
+	}
+}

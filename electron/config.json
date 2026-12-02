@@ -1,0 +1,5 @@
+{
+	"target": "{{option.target}}",
+	"online": {{option.online}},
+	"port": 7400
+}

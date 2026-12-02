@@ -1,0 +1,177 @@
+{
+	"name": "Game",
+	"description": "Pong to rewrite, with the UI kit's menus: settings, controller keys, full screen, window size and volume already made.",
+	"options": [
+		{
+			"key": "players",
+			"label": "Players",
+			"type": "select",
+			"default": "single",
+			"choices": [
+				{
+					"value": "single",
+					"label": "1 player (against the computer)"
+				},
+				{
+					"value": "multi",
+					"label": "2 players on one machine"
+				}
+			]
+		},
+		{
+			"key": "online",
+			"label": "Online match (desktop builds host, the web joins)",
+			"type": "boolean",
+			"default": false
+		},
+		{
+			"key": "target",
+			"label": "Runs as",
+			"type": "select",
+			"default": "offline",
+			"choices": [
+				{
+					"value": "offline",
+					"label": "Web page, one HTML file (plays from disk)"
+				},
+				{
+					"value": "hosted",
+					"label": "Web page for a web server"
+				},
+				{
+					"value": "electron",
+					"label": "Desktop app (Electron)"
+				},
+				{
+					"value": "steam",
+					"label": "Desktop app for Steam (Electron + Steamworks)"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"path": "package.json",
+			"if": {
+				"target": [
+					"electron",
+					"steam"
+				]
+			}
+		},
+		{
+			"path": "electron-builder.json",
+			"if": {
+				"target": [
+					"electron",
+					"steam"
+				]
+			}
+		},
+		{
+			"path": "eslint.config.mjs",
+			"if": {
+				"target": [
+					"electron",
+					"steam"
+				]
+			}
+		},
+		{
+			"path": "electron/",
+			"if": {
+				"target": [
+					"electron",
+					"steam"
+				]
+			}
+		},
+		{
+			"path": "electron/src/server.ts",
+			"if": {
+				"online": true
+			}
+		},
+		{
+			"path": "electron/src/steam.ts",
+			"if": {
+				"target": "steam"
+			}
+		},
+		{
+			"path": "electron/steam_appid.txt",
+			"if": {
+				"target": "steam"
+			}
+		}
+	],
+	"fill": [
+		"README.md",
+		"AGENTS.md",
+		"package.json",
+		"electron-builder.json",
+		"electron/package.json",
+		"electron/config.json",
+		"scripts/config.ts"
+	],
+	"npm": [
+		{
+			"if": {
+				"target": [
+					"electron",
+					"steam"
+				]
+			},
+			"devDependencies": [
+				"electron",
+				"electron-builder",
+				"typescript",
+				"eslint",
+				"@eslint/js",
+				"typescript-eslint",
+				"@types/node"
+			]
+		},
+		{
+			"if": {
+				"target": [
+					"electron",
+					"steam"
+				],
+				"online": true
+			},
+			"dir": "electron",
+			"dependencies": [
+				"ws"
+			]
+		},
+		{
+			"if": {
+				"target": [
+					"electron",
+					"steam"
+				],
+				"online": true
+			},
+			"devDependencies": [
+				"@types/ws"
+			]
+		},
+		{
+			"if": {
+				"target": "steam"
+			},
+			"dir": "electron",
+			"dependencies": [
+				"steamworks.js"
+			]
+		}
+	],
+	"desktop": {
+		"target": [
+			"electron",
+			"steam"
+		]
+	},
+	"setup": "setup.js"
+}

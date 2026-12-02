@@ -1,0 +1,10 @@
+{
+	"appId": "com.example.{{slug}}",
+	"productName": "{{name}}",
+	"directories": { "app": "electron", "output": "release" },
+	"files": ["dist/**", "package.json", "config.json", "steam_appid.txt"],
+	"extraResources": [{ "from": "output", "to": "game" }],
+	"win": { "target": "nsis" },
+	"mac": { "target": "dmg" },
+	"linux": { "target": "AppImage" }
+}
