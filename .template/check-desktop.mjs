@@ -68,7 +68,9 @@ try {
 	expect(readdir(join(dir, "output")).includes("assets"), "electron: output/assets beside index.html");
 
 	// the game in its own Electron app
-	const game = await electron.launch({ executablePath: join(dir, "node_modules/electron/dist/electron"), args: [HEADLESS, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
+	// Electron downloads its binary the first time it is asked for (npm start does the same)
+	const binary = execFileSync(process.execPath, ["-e", "process.stdout.write(require('electron'))"], { cwd: dir, env, encoding: "utf8", timeout: 600_000 });
+	const game = await electron.launch({ executablePath: binary, args: [HEADLESS, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
 	try {
 		const page = await game.firstWindow();
 		const logs = [];
