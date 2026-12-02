@@ -69,7 +69,7 @@ try {
 
 	// the game in its own Electron app
 	// Electron downloads its binary the first time it is asked for (npm start does the same)
-	const binary = execFileSync(process.execPath, ["-e", "process.stdout.write(require('electron'))"], { cwd: dir, env, encoding: "utf8", timeout: 600_000 });
+	const binary = execFileSync(process.execPath, ["-e", "process.stdout.write(require('electron'))"], { cwd: dir, env, encoding: "utf8", timeout: 600_000 }).trim().split("\n").pop();
 	const game = await electron.launch({ executablePath: binary, args: [HEADLESS, join(dir, "electron")], cwd: dir, env, timeout: 120_000 });
 	try {
 		const page = await game.firstWindow();
