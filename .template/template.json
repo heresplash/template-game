@@ -125,7 +125,7 @@
 			"devDependencies": [
 				"electron",
 				"electron-builder",
-				"typescript",
+				"typescript@6",
 				"eslint",
 				"@eslint/js",
 				"typescript-eslint",
